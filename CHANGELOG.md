@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+### Added
+- 20 rules: ElevenLabs, Resend, Vercel, Railway, Upstash, Mistral, Cohere, DeepSeek, and the Turkish payment
+  providers iyzico and PayTR. Existing baselines may show such keys once as new, since they used to be
+  reported as `generic-secret` or `ml-secret`, if at all.
+- `hushhound scan -` reads standard input: logs and other output of any length, UTF-16, and archives such as
+  the output of `docker save`. The config is the `.hushhound.json` in the current directory.
+- `hushhound agent-hook`: a `PreToolUse` hook that stops Claude Code from writing a secret to a file git does not
+  ignore.
+- `hushhound install-hook --pre-push` installs a hook that scans the commits a push is about to send, and
+  `hushhound pre-push` is what it runs.
+- `scan` opens bzip2, xz and zstd files, `.tar.xz` and the like included. hushhound still has no dependencies: the
+  xz decoder is its own, the zstd one is that of the Go standard library.
+
 ## [0.19.0] — 2026-12-28
 
 New options only. What is found does not change, and neither do existing baselines.

@@ -7,7 +7,7 @@
 # hushhound
 
 hushhound; dosyalarınızı, git geçmişinizin her commit'ini ve yapmak üzere olduğunuz commit'i API
-anahtarları, token'lar, özel anahtarlar ve parolalar için tarar. 254 kural, kuralların
+anahtarları, token'lar, özel anahtarlar ve parolalar için tarar. 274 kural, kuralların
 yakalamadıkları için yerleşik bir sınıflandırıcı, tek bir program. Ağa yalnızca `--verify` ile anahtar kontrolü istediğinizde çıkar.
 
 Bu sayfa kurulumu, temel kullanımı ve yapılandırmayı anlatır. Komutların, kuralların ve
