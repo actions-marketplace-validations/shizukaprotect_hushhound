@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Added
+- 20 rules: ElevenLabs, Resend, Vercel, Railway, Upstash, Mistral, Cohere, DeepSeek, and the Turkish payment
+  providers iyzico and PayTR. Existing baselines may show such keys once as new, since they used to be
+  reported as `generic-secret` or `ml-secret`, if at all.
+
 ## [0.19.0] — 2026-12-28
 
 New options only. What is found does not change, and neither do existing baselines.

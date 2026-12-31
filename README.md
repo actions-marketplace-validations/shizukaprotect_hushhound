@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/banner.svg" alt="hushhound, a dog on a scent trail: secret scanner for code and git history. 254 rules plus a machine-learning classifier, finds 2.1 times as many secrets as gitleaks, no dependencies." width="100%">
+  <img src="docs/banner.svg" alt="hushhound, a dog on a scent trail: secret scanner for code and git history. 274 rules plus a machine-learning classifier, finds 2.1 times as many secrets as gitleaks, no dependencies." width="100%">
 </p>
 
 <p align="center"><b>English</b> · <a href="README.tr.md">Türkçe</a></p>
@@ -30,7 +30,7 @@
 
 ## Why hushhound
 
-- <img src="docs/icons/rules.svg" width="18" height="18" alt=""> **254 rules.** GitHub, AWS, Google, OpenAI, Anthropic, Stripe, Slack and 230+ more formats, private keys, passwords in URLs and headers, risky files.
+- <img src="docs/icons/rules.svg" width="18" height="18" alt=""> **274 rules.** GitHub, AWS, Google, OpenAI, Anthropic, Stripe, Slack and 250+ more formats, private keys, passwords in URLs and headers, risky files.
 - <img src="docs/icons/brain.svg" width="18" height="18" alt=""> **Finds what no pattern describes.** A small built-in classifier, trained on Samsung's labeled [CredData](#independent-samsung-creddata), judges values next to names like `password` or `apiKey`. On repositories it never saw it finds 2.1× as many credentials as the best of gitleaks, trufflehog, Nosey Parker and Kingfisher, at gitleaks' precision; 2.8× in audit mode.
 - <img src="docs/icons/target.svg" width="18" height="18" alt=""> **Few false alarms.** Checksum-verified tokens, placeholder and hash filters, and findings in test files marked `low`.
 - <img src="docs/icons/zap.svg" width="18" height="18" alt=""> **Fast.** One pass per line picks the rules that can match: 4× faster than gitleaks and 9× faster than trufflehog, classifier included.
@@ -479,19 +479,19 @@ hushhound history --baseline .hushhound-baseline.json
 
 ## Rules
 
-**251 content rules and 3 file-name rules**, plus the classifier. Run `hushhound rules` for the full list.
+**271 content rules and 3 file-name rules**, plus the classifier. Run `hushhound rules` for the full list.
 
 | Area | Covers |
 | --- | --- |
 | <img src="docs/icons/branch.svg" width="18" height="18" alt=""> **Source hosting** | GitHub (classic tokens checksum verified), GitLab (personal, deploy, runner, trigger, feed, OAuth, agent, SCIM), Bitbucket, Atlassian |
 | <img src="docs/icons/package.svg" width="18" height="18" alt=""> **Registries** | npm (checksum verified), PyPI, RubyGems, Clojars, Docker Hub, JFrog Artifactory |
-| <img src="docs/icons/cloud.svg" width="18" height="18" alt=""> **Cloud** | AWS, Amazon Bedrock, Google, Google OAuth, Azure, Entra ID, Alibaba, DigitalOcean, Heroku, Fly.io, Cloudflare, Databricks, Supabase, PlanetScale, Neon, Render, Netlify |
+| <img src="docs/icons/cloud.svg" width="18" height="18" alt=""> **Cloud** | AWS, Amazon Bedrock, Google, Google OAuth, Azure, Entra ID, Alibaba, DigitalOcean, Heroku, Fly.io, Cloudflare, Databricks, Supabase, PlanetScale, Neon, Render, Netlify, Vercel, Railway, Upstash |
 | <img src="docs/icons/blocks.svg" width="18" height="18" alt=""> **Infrastructure** | HashiCorp Vault, Terraform Cloud, Pulumi, Doppler, Tailscale, 1Password, age |
-| <img src="docs/icons/brain.svg" width="18" height="18" alt=""> **AI** | OpenAI, Anthropic, Hugging Face, Perplexity, Groq, Replicate, xAI, OpenRouter, LangSmith, Langfuse, Pinecone |
-| <img src="docs/icons/card.svg" width="18" height="18" alt=""> **Payments** | Stripe, Shopify, Square, Braintree, Flutterwave, Shippo, Duffel, EasyPost |
-| <img src="docs/icons/message.svg" width="18" height="18" alt=""> **Messaging** | Slack, Discord, Teams, Telegram, Twilio, SendGrid, Brevo, Mailchimp, Mailgun, Zapier |
+| <img src="docs/icons/brain.svg" width="18" height="18" alt=""> **AI** | OpenAI, Anthropic, Hugging Face, Perplexity, Groq, Replicate, xAI, OpenRouter, LangSmith, Langfuse, Pinecone, ElevenLabs, Mistral, Cohere, DeepSeek |
+| <img src="docs/icons/card.svg" width="18" height="18" alt=""> **Payments** | Stripe, Shopify, Square, Braintree, Flutterwave, Shippo, Duffel, EasyPost, iyzico, PayTR |
+| <img src="docs/icons/message.svg" width="18" height="18" alt=""> **Messaging** | Slack, Discord, Teams, Telegram, Twilio, SendGrid, Brevo, Mailchimp, Mailgun, Resend, Zapier |
 | <img src="docs/icons/wrench.svg" width="18" height="18" alt=""> **Developer tools** | Grafana, Sentry, New Relic, Dynatrace, Postman, Linear, Notion, Airtable, Figma, Typeform, Sourcegraph, Buildkite, CircleCI, PostHog, HubSpot |
-| <img src="docs/icons/tag.svg" width="18" height="18" alt=""> **Keyword context** | 75 services whose keys have no prefix, matched next to the service's name: Asana, Algolia, Datadog, Dropbox, Twitch, Twitter, Zendesk, Plaid and more |
+| <img src="docs/icons/tag.svg" width="18" height="18" alt=""> **Keyword context** | 85 kinds of keys that have no prefix, matched next to the service's name: Asana, Algolia, Datadog, Dropbox, Twitch, Twitter, Zendesk, Plaid and more |
 | <img src="docs/icons/key.svg" width="18" height="18" alt=""> **Keys and credentials** | PEM, PuTTY and WireGuard private keys, JWTs, passwords in URLs, `Basic` and `Bearer` credentials, NTLM authenticate messages, `curl -u`, Docker and npm config credentials, high-entropy `secret = "..."` values |
 | <img src="docs/icons/brain.svg" width="18" height="18" alt=""> **Classifier** | Any value assigned to a secret-looking name (`password`, `x-auth-token`, `<add key="DbPassword" value="…">`, `--token …`) that 300 small decision trees judge to be a real credential; reported as `ml-secret` with its probability |
 | <img src="docs/icons/file.svg" width="18" height="18" alt=""> **Files** | `.env`, `id_rsa`, `*.pem`, `*.p12`, keystores, `.netrc`, `.git-credentials`, `terraform.tfstate` |
@@ -610,7 +610,7 @@ not precision; CredData above remains the held-out test.
 | Findings on code with no real secrets | 200 | 207 | 75 | 325 | **60** |
 | …of which outside test files | 41 | n/a | n/a | n/a | n/a |
 | Planted secrets found (of 36) | **36** | 34 | 23 | 29 | 30 |
-| Rules or detectors | 254 + classifier | ~220 | **~900** | 183 | ~610 |
+| Rules or detectors | 274 + classifier | ~220 | **~900** | 183 | ~610 |
 | Checks if a key is live (network) | opt-in, 21 providers | <img src="docs/icons/cross.svg" width="16" height="16" alt="no"> | <img src="docs/icons/check.svg" width="16" height="16" alt="yes"> | <img src="docs/icons/cross.svg" width="16" height="16" alt="no"> | <img src="docs/icons/check.svg" width="16" height="16" alt="yes"> |
 | Redaction by default | <img src="docs/icons/check.svg" width="16" height="16" alt="yes"> | <img src="docs/icons/cross.svg" width="16" height="16" alt="no"> | <img src="docs/icons/cross.svg" width="16" height="16" alt="no"> | <img src="docs/icons/cross.svg" width="16" height="16" alt="no"> | <img src="docs/icons/cross.svg" width="16" height="16" alt="no"> |
 | File-name rules (`.env`, `id_rsa`) | <img src="docs/icons/check.svg" width="16" height="16" alt="yes"> | <img src="docs/icons/cross.svg" width="16" height="16" alt="no"> | <img src="docs/icons/cross.svg" width="16" height="16" alt="no"> | <img src="docs/icons/cross.svg" width="16" height="16" alt="no"> | <img src="docs/icons/cross.svg" width="16" height="16" alt="no"> |
