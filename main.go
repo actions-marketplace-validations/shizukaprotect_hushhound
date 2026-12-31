@@ -50,12 +50,13 @@ Usage:
   hushhound scan    [flags] -               scan what is piped in: command | hushhound scan -
   hushhound history [flags] [repo] [rev...] scan every commit in a git repository's history
   hushhound staged  [flags] [repo]          scan staged changes (what the pre-commit hook runs)
-  hushhound install-hook [repo]             install a git pre-commit hook that runs "staged"
+  hushhound pre-push [flags] [remote [url]] scan the commits a "git push" is about to send (what the pre-push hook runs)
+  hushhound install-hook [--pre-push] [repo] install a git hook that runs "staged", or "pre-push"
   hushhound agent-hook                      PreToolUse hook for coding agents (Claude Code): refuse to write secrets
   hushhound rules                           list the built-in rules
   hushhound version
 
-Flags (scan, history, staged):
+Flags (scan, history, staged, pre-push):
 `
 
 // Exit codes.
@@ -135,7 +136,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	case "ml-features":
 		// undocumented: writes the classifier's training data (no secret values), see ml/README.md
 		return mlFeatures(rest, stdout, stderr)
-	case "scan", "history", "staged":
+	case "scan", "history", "staged", "pre-push":
 	case "help", "-h", "--help":
 		fmt.Fprint(stdout, usage)
 		f, _ := flags("scan", stdout)
@@ -159,6 +160,14 @@ func run(args []string, stdout, stderr io.Writer) int {
 	if fs.NArg() > 0 {
 		target = fs.Arg(0)
 		revs = fs.Args()[1:]
+	}
+	remote := ""
+	if cmd == "pre-push" { // git gives a hook the remote's name and URL, and runs it in the repository
+		if fs.NArg() > 2 {
+			fmt.Fprintf(stderr, "hushhound pre-push: takes a remote and its URL, got %d arguments\n", fs.NArg())
+			return exitError
+		}
+		remote, target, revs = fs.Arg(0), ".", nil
 	}
 	if cmd != "history" && len(revs) > 0 {
 		for _, a := range revs {
@@ -276,6 +285,15 @@ func run(args []string, stdout, stderr io.Writer) int {
 			fmt.Fprintln(stderr, "hushhound: warning: this is a shallow clone, so older commits are missing and were not scanned; run \"git fetch --unshallow\" first (in GitHub Actions: fetch-depth: 0)")
 		}
 		findings, err = sc.ScanHistory(target, revs)
+	case "pre-push":
+		if err := scan.CheckRepo(target); err != nil {
+			fmt.Fprintln(stderr, "hushhound:", cleanLines(err.Error()))
+			return exitError
+		}
+		revs, err = pushedRevisions(stdin, remote, func(id string) bool { return scan.HasCommit(target, id) })
+		if err == nil && len(revs) > 0 {
+			findings, err = sc.ScanHistory(target, revs)
+		}
 	case "staged":
 		findings, err = sc.ScanStaged(target)
 	}
@@ -283,6 +301,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "hushhound:", cleanLines(err.Error()))
 		return exitError
 	}
+	isHook := cmd == "staged" || cmd == "pre-push"
 	if n := sc.TooLarge(); n > 0 {
 		fmt.Fprintf(stderr, "hushhound: warning: %d file(s) larger than %s were not scanned; raise max_file_size in %s to include them\n", n, sizeText(sc.MaxFileSize), config.FileName)
 	}
@@ -295,17 +314,17 @@ func run(args []string, stdout, stderr io.Writer) int {
 	if n := sc.Nested(); n > 0 {
 		fmt.Fprintf(stderr, "hushhound: note: %d submodule(s) or nested repositories were not scanned; scan each by its own path\n", n)
 	}
-	if cmd != "staged" {
+	if !isHook {
 		for _, g := range cfg.Allow.Paths {
 			if strings.HasPrefix(g, "!") {
 				fmt.Fprintf(stderr, "hushhound: warning: allow.paths in %s: %s is taken as a file name that starts with \"!\"; it does not bring back what another pattern skips\n", report.Clean(cfgPath), report.Clean(g))
 			}
 		}
 	}
-	if n := sc.Excluded(); n > 0 && cmd != "staged" {
+	if n := sc.Excluded(); n > 0 && !isHook {
 		fmt.Fprintf(stderr, "hushhound: note: %d path(s) skipped because of allow.paths in %s\n", n, report.Clean(cfgPath))
 	}
-	if cmd != "staged" { // a commit hook would repeat these every time
+	if !isHook { // a commit hook would repeat these every time
 		if n := sc.Silenced(); n > 0 {
 			fmt.Fprintf(stderr, "hushhound: note: %d value(s) not reported because of allow.regexes in %s\n", n, report.Clean(cfgPath))
 		}
@@ -397,6 +416,9 @@ func run(args []string, stdout, stderr io.Writer) int {
 	}
 	if cmd == "staged" && len(findings) > 0 && !o.exitZero {
 		fmt.Fprintln(stderr, "\nhushhound: commit blocked. Remove the secret, or if it is not one, add \"hushhound:allow\" to the line\nor list it in .hushhound.json. To skip the check once: git commit --no-verify")
+	}
+	if cmd == "pre-push" && len(findings) > 0 && !o.exitZero {
+		fmt.Fprintln(stderr, "\nhushhound: push stopped. The secret is in a commit, so deleting the line in a new one is not enough: change\nthe commit (git commit --amend, git rebase -i) and push again. If it was ever pushed, revoke it. If it is not a\nsecret, add \"hushhound:allow\" to the line in that commit or list it in .hushhound.json. To skip the check once: git push --no-verify")
 	}
 	if len(findings) > 0 && !o.exitZero {
 		return exitFindings
@@ -514,8 +536,10 @@ const hookMarker = "# installed by hushhound"
 func installHook(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("install-hook", flag.ContinueOnError)
 	fs.SetOutput(stderr)
+	prePush := fs.Bool("pre-push", false, "install a pre-push hook instead, which scans the commits about to be pushed")
 	fs.Usage = func() {
-		fmt.Fprint(stderr, "Usage: hushhound install-hook [repo]\n\nInstalls a git pre-commit hook that runs \"hushhound staged\" in repo (default: .).\n")
+		fmt.Fprint(stderr, "Usage: hushhound install-hook [--pre-push] [repo]\n\nInstalls a git pre-commit hook that runs \"hushhound staged\" in repo (default: .).\n\n")
+		fs.PrintDefaults()
 	}
 	if err := fs.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
@@ -544,21 +568,24 @@ func installHook(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "hushhound:", cleanLines(err.Error()))
 		return exitError
 	}
-	path := filepath.Join(dir, "pre-commit")
-	const script = "#!/bin/sh\n" + hookMarker + "\nexec hushhound staged\n"
+	name, runs, script := "pre-commit", "hushhound staged", "#!/bin/sh\n"+hookMarker+"\nexec hushhound staged\n"
+	if *prePush {
+		name, runs, script = "pre-push", "hushhound pre-push", "#!/bin/sh\n"+hookMarker+"\nexec hushhound pre-push \"$@\"\n"
+	}
+	path := filepath.Join(dir, name)
 	if info, err := os.Lstat(path); err == nil {
 		var old []byte
 		if info.Mode().IsRegular() && info.Size() < 1<<20 {
 			old, _ = os.ReadFile(path)
 		}
 		if !strings.Contains(string(old), hookMarker) {
-			fmt.Fprintf(stderr, "hushhound: %s already exists and was not installed by hushhound; add \"hushhound staged\" to it yourself\n", report.Clean(path))
+			fmt.Fprintf(stderr, "hushhound: %s already exists and was not installed by hushhound; add \"%s\" to it yourself\n", report.Clean(path), runs)
 			return exitError
 		}
 		if string(old) != script {
 			// ours, with lines added since: keep them
-			if !strings.Contains(string(old), "hushhound staged") {
-				fmt.Fprintf(stderr, "hushhound: %s was changed and no longer runs hushhound; add \"hushhound staged\" to it yourself\n", report.Clean(path))
+			if !strings.Contains(string(old), runs) {
+				fmt.Fprintf(stderr, "hushhound: %s was changed and no longer runs hushhound; add \"%s\" to it yourself\n", report.Clean(path), runs)
 				return exitError
 			}
 			if runtime.GOOS != "windows" && info.Mode().Perm()&0o111 == 0 {

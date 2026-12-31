@@ -148,7 +148,8 @@ gh attestation verify hushhound_0.19.0_linux_amd64.tar.gz --repo shizukaprotect/
 | `hushhound scan -` | What is piped in: text of any length, or an archive |
 | `hushhound history [path] [revisions]` | Lines added by every commit, or only the given revisions |
 | `hushhound staged [path]` | What `git commit` is about to record (the pre-commit hook runs this) |
-| `hushhound install-hook [path]` | Installs a git pre-commit hook |
+| `hushhound pre-push [remote]` | The commits `git push` is about to send (the pre-push hook runs this) |
+| `hushhound install-hook [path]` | Installs a git pre-commit hook, or with `--pre-push` a pre-push hook |
 | `hushhound rules` | Lists every rule with its severity (`--format json` for scripts; [searchable list](https://shizukaprotect.github.io/hushhound/rules.html)) |
 
 ```sh
@@ -244,6 +245,9 @@ hushhound install-hook
 
 The hook scans only the lines being committed, in milliseconds, and never replaces a hook it
 did not install.
+
+`hushhound install-hook --pre-push` installs a second hook, which scans the commits a `git push` is about to
+send. It catches what was committed with `--no-verify` or before the first hook was there.
 
 <details>
 <summary><b>What a blocked commit looks like</b></summary>

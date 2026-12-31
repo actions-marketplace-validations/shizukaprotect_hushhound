@@ -687,3 +687,8 @@ func Ignored(root, file string) bool {
 	}
 	return gitCmd(root, "check-ignore", "-q", "--", abs).Run() == nil
 }
+
+// HasCommit reports whether the commit id is in the repository at dir.
+func HasCommit(dir, id string) bool {
+	return gitCmd(dir, "cat-file", "-e", id+"^{commit}").Run() == nil
+}

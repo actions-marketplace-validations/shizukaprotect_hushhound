@@ -10,6 +10,8 @@
   the output of `docker save`. The config is the `.hushhound.json` in the current directory.
 - `hushhound agent-hook`: a `PreToolUse` hook that stops Claude Code from writing a secret to a file git does not
   ignore.
+- `hushhound install-hook --pre-push` installs a hook that scans the commits a push is about to send, and
+  `hushhound pre-push` is what it runs.
 
 ## [0.19.0] — 2026-12-28
 
