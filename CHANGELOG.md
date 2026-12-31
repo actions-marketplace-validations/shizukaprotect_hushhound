@@ -12,6 +12,8 @@
   ignore.
 - `hushhound install-hook --pre-push` installs a hook that scans the commits a push is about to send, and
   `hushhound pre-push` is what it runs.
+- `scan` opens bzip2, xz and zstd files, `.tar.xz` and the like included. hushhound still has no dependencies: the
+  xz decoder is its own, the zstd one is that of the Go standard library.
 
 ## [0.19.0] — 2026-12-28
 

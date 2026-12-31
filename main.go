@@ -105,7 +105,7 @@ func flags(name string, stderr io.Writer) (*flag.FlagSet, *options) {
 	fs.BoolVar(&o.verify, "verify", false, "ask each key's provider whether it still works (one read-only HTTPS request per key, sent only to that provider)")
 	fs.BoolVar(&o.keepTestSeverity, "keep-test-severity", false, "do not lower the severity of findings in test files to low")
 	if name == "scan" {
-		fs.BoolVar(&o.noArchives, "no-archives", false, "do not look inside zip, jar, tar and gzip files (docker save output included)")
+		fs.BoolVar(&o.noArchives, "no-archives", false, "do not look inside zip, jar, tar, gzip, bzip2, xz and zstd files (docker save output included)")
 		fs.BoolVar(&o.noGit, "no-git", false, "walk the directory instead of asking git which files are tracked")
 	}
 	fs.Usage = func() {
@@ -306,7 +306,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "hushhound: warning: %d file(s) larger than %s were not scanned; raise max_file_size in %s to include them\n", n, sizeText(sc.MaxFileSize), config.FileName)
 	}
 	if n := sc.Packed(); n > 0 {
-		fmt.Fprintf(stderr, "hushhound: note: %d file(s) compressed with xz, bzip2, zstd, 7-Zip or RAR were not scanned; unpack them first\n", n)
+		fmt.Fprintf(stderr, "hushhound: note: %d file(s) compressed with 7-Zip or RAR were not scanned; unpack them first\n", n)
 	}
 	if n := sc.Unopened(); n > 0 {
 		fmt.Fprintf(stderr, "hushhound: note: %d archive(s) or compressed file(s) were not opened, since %s reads only text; use \"hushhound scan\" to look inside\n", n, cmd)

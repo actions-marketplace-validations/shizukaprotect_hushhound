@@ -34,7 +34,7 @@
 - <img src="docs/icons/brain.svg" width="18" height="18" alt=""> **Finds what no pattern describes.** A small built-in classifier, trained on Samsung's labeled [CredData](#independent-samsung-creddata), judges values next to names like `password` or `apiKey`. On repositories it never saw it finds 2.1× as many credentials as the best of gitleaks, trufflehog, Nosey Parker and Kingfisher, at gitleaks' precision; 2.8× in audit mode.
 - <img src="docs/icons/target.svg" width="18" height="18" alt=""> **Few false alarms.** Checksum-verified tokens, placeholder and hash filters, and findings in test files marked `low`.
 - <img src="docs/icons/zap.svg" width="18" height="18" alt=""> **Fast.** One pass per line picks the rules that can match: 4× faster than gitleaks and 9× faster than trufflehog, classifier included.
-- <img src="docs/icons/key.svg" width="18" height="18" alt=""> **Sees through hiding.** Decodes base64 (Kubernetes secrets, CI variables), joins `"ghp_abc" + "def"` across lines, and opens zip, jar, tar, gzip and `docker save` images.
+- <img src="docs/icons/key.svg" width="18" height="18" alt=""> **Sees through hiding.** Decodes base64 (Kubernetes secrets, CI variables), joins `"ghp_abc" + "def"` across lines, and opens zip, jar, tar, gzip, bzip2, xz, zstd and `docker save` images.
 - <img src="docs/icons/check.svg" width="18" height="18" alt=""> **Knows what is live.** `--verify` asks 21 providers (GitHub, AWS, Slack, Stripe, OpenAI, Anthropic, npm, …) whether a key still works, with one read-only request each. Off by default.
 - <img src="docs/icons/history.svg" width="18" height="18" alt=""> **Whole history.** Finds secrets that a later commit "deleted", with the commit, author and date that added them.
 - <img src="docs/icons/shield.svg" width="18" height="18" alt=""> **Safe by default.** Secrets are redacted in every report, nothing leaves your machine unless you ask for `--verify`, and an untrusted repository cannot make it run code.
@@ -183,7 +183,7 @@ kubectl logs deploy/api | hushhound scan -             # the output of any comma
 | `--keep-test-severity` | Do not lower findings in test files to `low` |
 | `--access` | Also say [whose each live key is and what it may do](#whose-key-is-it); turns on `--verify` |
 | `--verify` | Ask each key's provider whether it still works (see [Checking keys](#checking-keys-with---verify)); a live key becomes `high` |
-| `--no-archives` | `scan` only: skip zip, jar, tar and gzip files instead of opening them |
+| `--no-archives` | `scan` only: skip zip, jar, tar, gzip, bzip2, xz and zstd files instead of opening them |
 | `--ml` | Classifier: `confident` (default; machine-generated-looking values, `medium`), `all` (also likely passwords, `low`; for audits) or `off` |
 
 </details>
@@ -754,8 +754,9 @@ against their providers. **Choose gitleaks** for a long track record. Running tw
   count. Up to three levels deep; at most 1 GiB, or 200 times the archive's size if that is less (but
   never less than 64 MiB), is scanned, and 4 GiB decompressed. A warning says when something is left
   out: encrypted, damaged or overlapping entries, unknown compression. A zip at the end of another
-  file (a self-extracting program) is mentioned, not read. xz, bzip2, zstd, 7-Zip and RAR
-  files are counted, not read. Entries are streamed: an entry
+  file (a self-extracting program) is mentioned, not read. 7-Zip and RAR
+  files are counted, not read. A warning also names xz and zstd files that need a window of more than 64 and 8 MB
+  (`zstd --long`) or a filter besides LZMA2. Entries are streamed: an entry
   larger than `max_file_size` is skipped after a look at its first bytes unless it is itself an
   archive, and a nested zip over 32 MiB goes through a temporary file. A 400 KB zip bomb that
   expands to 400 MB used 19 MB of memory in our test (1.3 GB before 0.15).
