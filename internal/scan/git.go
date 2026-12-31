@@ -677,3 +677,13 @@ func hunkStart(h string) int {
 	}
 	return n
 }
+
+// Ignored reports whether git leaves file out of the repository at root: it matches a .gitignore
+// and is not tracked.
+func Ignored(root, file string) bool {
+	abs, err := filepath.Abs(file)
+	if err != nil {
+		return false
+	}
+	return gitCmd(root, "check-ignore", "-q", "--", abs).Run() == nil
+}

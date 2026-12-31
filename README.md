@@ -283,6 +283,41 @@ repos:
 
 </details>
 
+## Coding agents
+
+An agent that writes code can write a key into it too. `hushhound agent-hook` checks what
+[Claude Code](https://code.claude.com/docs/en/hooks) is about to write and refuses if there is a secret in it.
+Add this to `.claude/settings.json` in the project, or in your home folder for all projects:
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|NotebookEdit",
+        "hooks": [{ "type": "command", "command": "hushhound agent-hook" }]
+      }
+    ]
+  }
+}
+```
+
+<details>
+<summary><b>What it checks</b></summary>
+
+- Only new text counts: removing a key, or editing the line next to one, is allowed.
+- Files that git ignores, such as `.env`, and those in `allow.paths` are not checked.
+- It refuses from `medium` up; change that with `--min-severity`. The agent is told what was found, with
+  the secret redacted.
+- Add `Bash` to the matcher to check commands as well. That also stops commands that only use a key.
+- If the call cannot be checked, because `.hushhound.json` has a mistake in it, say, it is refused as well. If
+  `hushhound` is not installed, Claude Code goes on without the check.
+
+It is a safety net like the git hooks, not a wall: an agent that may run commands can write a file in other
+ways, or add a `hushhound:allow` comment. Keep the pre-commit hook too.
+
+</details>
+
 ## GitHub Action
 
 <a href="https://github.com/marketplace/actions/hushhound-git-secret-scanner"><img alt="GitHub Marketplace: Hushhound Git Secret Scanner" src="https://img.shields.io/badge/Marketplace-Hushhound_Git_Secret_Scanner-2088ff?style=flat-square&logo=github"></a>

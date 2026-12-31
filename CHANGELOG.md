@@ -8,6 +8,8 @@
   reported as `generic-secret` or `ml-secret`, if at all.
 - `hushhound scan -` reads standard input: logs and other output of any length, UTF-16, and archives such as
   the output of `docker save`. The config is the `.hushhound.json` in the current directory.
+- `hushhound agent-hook`: a `PreToolUse` hook that stops Claude Code from writing a secret to a file git does not
+  ignore.
 
 ## [0.19.0] — 2026-12-28
 

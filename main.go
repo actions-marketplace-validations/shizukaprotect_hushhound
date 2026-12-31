@@ -51,6 +51,7 @@ Usage:
   hushhound history [flags] [repo] [rev...] scan every commit in a git repository's history
   hushhound staged  [flags] [repo]          scan staged changes (what the pre-commit hook runs)
   hushhound install-hook [repo]             install a git pre-commit hook that runs "staged"
+  hushhound agent-hook                      PreToolUse hook for coding agents (Claude Code): refuse to write secrets
   hushhound rules                           list the built-in rules
   hushhound version
 
@@ -129,6 +130,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return listRules(rest, stdout, stderr)
 	case "install-hook":
 		return installHook(rest, stdout, stderr)
+	case "agent-hook":
+		return agentHook(rest, stdout, stderr)
 	case "ml-features":
 		// undocumented: writes the classifier's training data (no secret values), see ml/README.md
 		return mlFeatures(rest, stdout, stderr)
