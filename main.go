@@ -47,6 +47,7 @@ const usage = `hushhound finds secrets before they leak.
 
 Usage:
   hushhound scan    [flags] [path]          scan files in a directory (default: .)
+  hushhound scan    [flags] -               scan what is piped in: command | hushhound scan -
   hushhound history [flags] [repo] [rev...] scan every commit in a git repository's history
   hushhound staged  [flags] [repo]          scan staged changes (what the pre-commit hook runs)
   hushhound install-hook [repo]             install a git pre-commit hook that runs "staged"
@@ -75,6 +76,9 @@ func main() {
 	}
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
 }
+
+// stdin is what "scan -" reads; tests replace it.
+var stdin io.Reader = os.Stdin
 
 type options struct {
 	format, output, configPath, baseline, writeBaseline, minSeverity, ml             string
@@ -176,7 +180,9 @@ func run(args []string, stdout, stderr io.Writer) int {
 	cfgPath := o.configPath
 	if cfgPath == "" {
 		dir := target
-		if info, err := os.Stat(target); err == nil && !info.IsDir() {
+		if cmd == "scan" && target == "-" {
+			dir = "." // standard input has no folder
+		} else if info, err := os.Stat(target); err == nil && !info.IsDir() {
 			dir = filepath.Dir(target) // scanning one file: its folder holds the config
 		}
 		cfgPath = filepath.Join(dir, config.FileName)
@@ -218,6 +224,14 @@ func run(args []string, stdout, stderr io.Writer) int {
 	var findings []scan.Finding
 	switch cmd {
 	case "scan":
+		if target == "-" {
+			var warnings []error
+			findings, warnings, err = sc.ScanStream(stdin, "stdin")
+			for _, w := range warnings {
+				fmt.Fprintln(stderr, "hushhound: warning:", report.Clean(w.Error()))
+			}
+			break // an error is reported below
+		}
 		// a link named on the command line is meant; links found while scanning are not followed
 		where := target
 		if real, err := filepath.EvalSymlinks(target); err == nil {

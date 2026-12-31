@@ -145,6 +145,7 @@ gh attestation verify hushhound_0.19.0_linux_amd64.tar.gz --repo shizukaprotect/
 | Command | What it scans |
 | --- | --- |
 | `hushhound scan [path]` | Files in a directory; in a git repository, tracked files plus untracked ones that are not ignored |
+| `hushhound scan -` | What is piped in: text of any length, or an archive |
 | `hushhound history [path] [revisions]` | Lines added by every commit, or only the given revisions |
 | `hushhound staged [path]` | What `git commit` is about to record (the pre-commit hook runs this) |
 | `hushhound install-hook [path]` | Installs a git pre-commit hook |
@@ -159,7 +160,8 @@ hushhound history --format csv --output leaks.csv      # for a spreadsheet
 hushhound scan --ml all                                # audit: also likely passwords, as low
 hushhound scan --verify                                # ask providers which keys still work
 hushhound scan --access                                # and whose they are and what they may do
-docker save myapp -o image.tar && hushhound scan image.tar   # every layer of an image
+docker save myapp | hushhound scan -                   # every layer of an image
+kubectl logs deploy/api | hushhound scan -             # the output of any command
 ```
 
 <details>
