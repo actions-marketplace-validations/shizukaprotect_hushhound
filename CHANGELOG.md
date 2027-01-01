@@ -15,6 +15,9 @@ Suggested by @its-harsh-here and @freadfer in the
 - A key split into two string literals is also found if the line ends in a backslash, if the operator starts the
   next line, and, for keys with a format of their own, if there is no operator at all.
 - `--ml all` says on standard error how many false alarms to expect.
+- `hushhound fix` plans what to do about the secrets in the files and the history, the most urgent first: where
+  each one is, whether it was pushed, how to revoke it at its provider, and what to do about the commit. It changes
+  nothing.
 
 ## [0.20.0] — 2026-12-31
 
