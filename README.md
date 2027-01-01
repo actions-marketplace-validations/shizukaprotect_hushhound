@@ -153,6 +153,7 @@ gh attestation verify hushhound_0.20.0_linux_amd64.tar.gz --repo shizukaprotect/
 | `hushhound scan -` | What is piped in: text of any length, or an archive |
 | `hushhound history [path] [revisions]` | Lines added by every commit, or only the given revisions |
 | `hushhound staged [path]` | What `git commit` is about to record (the pre-commit hook runs this) |
+| `hushhound fix [path] [revisions]` | A plan for every secret in the files and the history: where it is, whether it was pushed, how to revoke it |
 | `hushhound pre-push [remote]` | The commits `git push` is about to send (the pre-push hook runs this) |
 | `hushhound install-hook [path]` | Installs a git pre-commit hook, or with `--pre-push` a pre-push hook |
 | `hushhound rules` | Lists every rule with its severity (`--format json` for scripts; [searchable list](https://shizukaprotect.github.io/hushhound/rules.html)) |
@@ -291,6 +292,29 @@ repos:
 ```
 
 </details>
+
+## After a leak
+
+`hushhound fix` scans the files and the whole history, and turns what it finds into a plan. Live keys come first,
+then those that were pushed:
+
+```
+1. GitHub personal access token (classic): ghp_****** (40 chars)
+   in files: a.py:1
+   leaked:   commit 0e0ac43 by Ada on 2027-01-01, in b.py:1 a.py:1
+   pushed:   yes, treat it as known to others
+
+   [1] Revoke it: GitHub > Settings > Developer settings > Personal access tokens, delete it.
+       https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens
+   [2] Put the new one in an environment variable or a secret manager, not in a file git tracks.
+   [3] Remove it from a.py:1.
+   [4] It stays in the history, where anyone with access to the repository can read it. …
+```
+
+It only reads: no file, commit or key is changed. Add `--verify` to ask the providers which keys still work, and
+`--format markdown` for a checklist to paste into an issue. It starts at `medium` severity; `--min-severity low`
+shows everything. Whether a commit was pushed is judged by the remote branches your clone knows, so run
+`git fetch` first.
 
 ## Coding agents
 
