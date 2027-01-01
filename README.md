@@ -121,6 +121,11 @@ shasum -a 256 --check --ignore-missing SHA256SUMS &&
   sudo install "${ARCHIVE}/hushhound" /usr/local/bin/
 ```
 
+The macOS binaries are not signed with an Apple Developer ID or notarized, so macOS may refuse to open one
+downloaded with a browser. `curl`, as above, does not put the quarantine mark on a file that leads to this. If
+macOS blocks it, check the file against `SHA256SUMS` first, then follow
+[Apple's instructions](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unidentified-developer-mh40616/mac).
+
 **Windows** (PowerShell)
 
 ```powershell
